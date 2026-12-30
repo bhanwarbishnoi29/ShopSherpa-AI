@@ -1,0 +1,60 @@
+import type {
+  BankAccount,
+  BankAccountIn,
+  Coupon,
+  CouponIn,
+  Merchant,
+  MerchantDashboard,
+  MerchantDetails,
+  MerchantUpdate,
+  MyOffer,
+  OfferCreate,
+  OfferFields,
+  Order,
+  Page,
+  Return,
+  ReturnDecision,
+  ReturnReport,
+  ShipRequest,
+} from '../types'
+import { download, get, post, put, remove } from './client'
+
+export type OrderFilters = { status?: string; q?: string; since?: string; by_agent?: boolean }
+
+export const merchantApi = {
+  dashboard: () => get<MerchantDashboard>('/merchant/dashboard'),
+  profile: () => get<Merchant>('/merchant/profile'),
+  saveProfile: (input: MerchantUpdate) => put<Merchant>('/merchant/profile', input),
+  submitDetails: (input: MerchantDetails) => post<Merchant>('/merchant/details', input),
+  addDocument: (title: string, file_id: string) => post<Merchant>('/merchant/documents', { title, file_id }),
+  pause: (paused: boolean) => post<Merchant>(`/merchant/${paused ? 'pause' : 'resume'}`),
+  newSecret: () => post<{ merchant_id: string; api_secret: string }>('/merchant/api-secret/new'),
+  bankAccounts: () => get<BankAccount[]>('/merchant/bank-account'),
+  changeBankAccount: (input: BankAccountIn) => post<BankAccount[]>('/merchant/bank-account/change', input),
+  coupons: () => get<Coupon[]>('/merchant/coupons'),
+  addCoupon: (input: CouponIn) => post<Coupon>('/merchant/coupons/new', input),
+  removeCoupon: (id: string) => remove(`/merchant/coupons/${id}`),
+  offers: (page: number) => get<Page<MyOffer>>('/merchant/offers', { page }),
+  createOffer: (input: OfferCreate) => post<MyOffer>('/merchant/offers/new', input),
+  updateOffer: (id: string, input: OfferFields) => put<MyOffer>(`/merchant/offers/${id}`, input),
+  confirmStock: () => post<{ updated: number }>('/merchant/offers/confirm-stock'),
+  exportOffers: () => download('/merchant/offers/export', 'shopsherpa-feed.csv'),
+  exportChannels: () => download('/merchant/offers/channels.json', 'products-schema-org.json'),
+  packingSlip: (o: Order) =>
+    download(`/merchant/orders/${o.id}/packing-slip.pdf`, `${o.order_no}-packing-slip.pdf`),
+  exportOrders: () => download('/merchant/orders.csv', 'orders.csv'),
+  orders: (page: number, filters: OrderFilters) =>
+    get<Page<Order>>('/merchant/orders', {
+      page,
+      status: filters.status || undefined,
+      q: filters.q || undefined,
+      since: filters.since || undefined,
+      by_agent: filters.by_agent || undefined,
+    }),
+  step: (id: string, step: 'accept' | 'pack' | 'delivered') => post<Order>(`/merchant/orders/${id}/${step}`),
+  ship: (id: string, input: ShipRequest) => post<Order>(`/merchant/orders/${id}/ship`, input),
+  cancelOrder: (id: string, reason: string) => post<Order>(`/merchant/orders/${id}/cancel`, { reason }),
+  returns: () => get<Return[]>('/merchant/returns'),
+  returnReasons: () => get<ReturnReport[]>('/merchant/returns/reasons'),
+  decideReturn: (id: string, input: ReturnDecision) => post<Return>(`/merchant/returns/${id}`, input),
+}

@@ -1,0 +1,91 @@
+# Secrets and local settings
+.env
+# Python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+backend/var/
+# Node
+node_modules/
+frontend/dist/
+frontend/test-results/
+frontend/playwright-report/
+*.tsbuildinfo
+# System
+.DS_Store
+backups/
+
+# Private AI assistant instructions
+/AGENT.md
+/CLAUDE.md
+/Claude outputs/
+
+# Internal audit and interview preparation
+/PRD_AUDIT_REPORT.md
+/ShopSherpa_AI_Complete_Interview_Preparation_Guide.md
+/ShopSherpa_AI_Complete_Interview_Preparation_Guide.pdf
+
+# Private interview and presentation documents
+/docs/INTERVIEW_AND_VIVA_GUIDE.md
+/docs/INTERVIEW_GUIDE.md
+/docs/PROJECT_PPT_CONTENT.md
+/docs/PROJECT_REPORT.md
+/docs/PROJECT_DOCUMENTATION_INDEX.md
+/docs/REQUIREMENTS_TRACEABILITY.md
+/docs/ShopSherpa_AI_Project_Presentation.md
+
+# Local secrets and environment files
+.env
+.env.*
+!.env.example
+
+# Local database and backup files
+/backups/
+*.db
+*.sqlite
+*.sqlite3
+
+# macOS files
+.DS_Store
+
+# Private presentation and source documents
+/docs/ShopSherpa_AI_Project_Presentation.pptx
+/docs/reference/AI_Mill_ShopSherpa_PRD.pdf
+
+# Personal editor configuration
+/.vscode/
+
+# Server settings and keys
+*.env
+*.pem
+*.key
+*.p12
+*.pfx
+id_rsa*
+id_ed25519*
+
+# Database exports, archives and logs
+*.dump
+/*.sql
+*.log
+*.zip
+*.tar.gz
+
+# Test and tool output
+.coverage
+htmlcov/
+coverage/
+.mypy_cache/
+frontend/blob-report/
+frontend/playwright/.auth/
+
+# Local files
+venv/
+.idea/
+docker-compose.override.yml
+~$*
+
+# Client reference documents
+/docs/reference/

@@ -1,0 +1,53 @@
+# Normal development needs only the database:       docker compose up -d --wait db
+# To try the production container on this computer:  docker compose --profile app up --build   -> http://localhost:8080
+services:
+  db:
+    image: postgres:16-alpine
+    environment:
+      POSTGRES_USER: shopsherpa
+      POSTGRES_PASSWORD: shopsherpa   # local development only
+      POSTGRES_DB: shopsherpa
+    ports:
+      - "127.0.0.1:${DB_PORT:-5432}:5432"   # reachable from this computer only
+    volumes:
+      - pgdata:/var/lib/postgresql/data      # data survives restarts
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U shopsherpa"]
+      interval: 3s
+      retries: 20
+
+  migrate:   # runs once: creates or updates the tables
+    profiles: [app]
+    build: .
+    command: ["alembic", "upgrade", "head"]
+    environment: &settings
+      ENVIRONMENT: local
+      DATABASE_URL: postgresql+psycopg://shopsherpa:shopsherpa@db:5432/shopsherpa
+      RUN_JOBS_IN_WEB: "false"
+    depends_on:
+      db: { condition: service_healthy }
+
+  web:
+    profiles: [app]
+    build: .
+    environment: *settings
+    ports:
+      - "127.0.0.1:8080:8000"
+    volumes:
+      - uploads:/srv/uploads
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+  worker:   # imports, expiry, refunds: the same code in another process
+    profiles: [app]
+    build: .
+    command: ["python", "-m", "app.jobs.housekeeping"]
+    environment: *settings
+    volumes:
+      - uploads:/srv/uploads
+    depends_on:
+      migrate: { condition: service_completed_successfully }
+
+volumes:
+  pgdata:
+  uploads:

@@ -1,0 +1,21 @@
+[project]
+name = "shopsherpa-backend"
+version = "2.0.0"
+requires-python = ">=3.11"
+description = "ShopSherpa AI backend. Dependencies are listed in requirements.txt"
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["."]
+addopts = "-q"
+
+[tool.ruff]
+line-length = 140
+extend-exclude = [".venv", "var"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W"]
+
+[tool.ruff.lint.per-file-ignores]
+"app/models/__init__.py" = ["F401"]        # one place to import every model from
+"app/db/migrations/versions/*" = ["E501"]  # mostly generated

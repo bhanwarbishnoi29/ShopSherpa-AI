@@ -1,0 +1,10 @@
+/** Every type of the API in one import. The other files are written by backend/scripts/make_types.py. */
+export type * from './agents'
+export type * from './b2b'
+export type * from './catalogue'
+export type * from './checkout'
+export type * from './common'
+export type * from './feeds'
+export type * from './identity'
+export type * from './operations'
+export type * from './search'

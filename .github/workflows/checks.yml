@@ -1,0 +1,45 @@
+# Runs on GitHub after every push: tests, a scan for secrets, and known problems in packages.
+name: checks
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  secrets:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with: { fetch-depth: 0 }
+      - uses: gitleaks/gitleaks-action@v2
+        env: { GITHUB_TOKEN: "${{ secrets.GITHUB_TOKEN }}" }
+
+  backend:
+    runs-on: ubuntu-latest
+    services:
+      db:
+        image: postgres:16-alpine
+        env: { POSTGRES_USER: shopsherpa, POSTGRES_PASSWORD: shopsherpa, POSTGRES_DB: shopsherpa }
+        ports: ["5432:5432"]
+        options: --health-cmd "pg_isready -U shopsherpa" --health-interval 5s --health-retries 10
+    defaults: { run: { working-directory: backend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: { python-version: "3.13" }
+      - run: pip install -r requirements.lock ruff pip-audit
+      - run: ruff check .
+      - run: alembic upgrade head && alembic check
+      - run: python -m pytest
+      # Pillow problem in ImageMath, which this project does not use. No fixed version existed on 29 December 2026.
+      - run: pip-audit -r requirements.lock --ignore-vuln CVE-2026-137940
+
+  frontend:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: frontend } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: "24" }
+      - run: npm ci
+      - run: npm run typecheck && npm run lint && npm test && npm run build
+      - run: npm audit --audit-level=critical

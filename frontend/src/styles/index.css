@@ -1,0 +1,66 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/anek-latin/wdth.css';
+@import '@fontsource/mukta/400.css';
+@import '@fontsource/mukta/500.css';
+@import '@fontsource/mukta/600.css';
+
+/* Indigo dye for structure, marigold for delivery cost only, leaf green for "good". */
+@theme {
+  --font-sans: 'Mukta', system-ui, sans-serif;
+  --font-display: 'Anek Latin Variable', 'Mukta', sans-serif;
+  --color-ink: #171c33;
+  --color-muted: #5a6280;
+  --color-line: #d8dcea;
+  --color-paper: #f5f6fb;
+  --color-indigo: #1f2b66;
+  --color-indigo-soft: #e6e9f7;
+  --color-marigold: #f2a900;
+  --color-marigold-soft: #fff3d1;
+  --color-gst: #9aa3c7;
+  --color-leaf: #1b7a4b;
+  --color-leaf-soft: #dff3e7;
+  --color-brick: #b3311f;
+  --color-brick-soft: #fbe5e1;
+}
+
+@layer base {
+  body {
+    @apply bg-paper text-ink font-sans text-base leading-normal antialiased;
+  }
+  h1,
+  h2,
+  h3 {
+    @apply font-display font-semibold text-balance;
+    font-stretch: 88%;
+  }
+  h1 {
+    @apply text-3xl leading-tight;
+  }
+  h2 {
+    @apply text-xl leading-snug;
+  }
+  h3 {
+    @apply text-lg leading-snug;
+  }
+  :focus-visible {
+    @apply outline-2 outline-offset-2 outline-indigo;
+  }
+  button,
+  [role='button'],
+  a,
+  label {
+    touch-action: manipulation;
+  }
+  button:not(:disabled) {
+    cursor: pointer;
+  }
+  .amount {
+    font-variant-numeric: tabular-nums;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    * {
+      animation: none !important;
+      transition: none !important;
+    }
+  }
+}

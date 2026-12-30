@@ -1,0 +1,65 @@
+import { readFileSync } from 'node:fs'
+import { expect, test } from '@playwright/test'
+import { signIn } from './helpers'
+
+test('workflow A: upload, map, test, activate, confirm a price, decide a join', async ({ browser }) => {
+  const seller = await signIn(browser, 'catalogue')
+  await seller.getByRole('link', { name: 'Feeds' }).click()
+  const download = seller.waitForEvent('download')
+  await seller.getByRole('button', { name: 'Download a sample file' }).click()
+  const content = readFileSync(await (await download).path())
+  await seller.getByLabel('Feed name').fill('Main list')
+  await seller
+    .getByLabel('File', { exact: true })
+    .setInputFiles({ name: 'main.csv', mimeType: 'text/csv', buffer: content })
+  await seller.getByLabel('The file contains').selectOption('changes')
+  await seller.getByRole('button', { name: 'Upload file' }).click()
+  await seller.getByRole('button', { name: 'Save and test' }).click()
+  await expect(seller.getByText('Test only, nothing was changed. 4 rows accepted, 2 rejected')).toBeVisible()
+  await seller.getByText('Price must be above 0', { exact: true }).click()
+  await expect(seller.getByText('Row 6, KET-15L: price must be above 0')).toBeVisible()
+  await seller.getByRole('button', { name: 'Activate feed: 4 rows' }).click()
+  await expect(seller.getByText(/2 offers changed/).first()).toBeVisible()
+
+  await seller.getByRole('link', { name: 'Feeds' }).click()
+  await seller.getByRole('button', { name: 'Keep old price' }).click()
+  await expect(seller.getByRole('heading', { name: 'Prices to confirm' })).toHaveCount(0)
+
+  const operator = await signIn(browser, 'operator')
+  await operator.getByRole('link', { name: 'Product joins', exact: true }).click()
+  await expect(operator.getByText('85 points')).toBeVisible()
+  await operator.getByRole('button', { name: 'Same product, join' }).click()
+  await expect(operator.getByText('Queue is empty')).toBeVisible()
+})
+
+test('a new merchant registers, is reviewed, and opens the shop', async ({ browser }) => {
+  const page = await (await browser.newContext({ locale: 'en-IN' })).newPage()
+  const name = `Shop ${Date.now()}`
+  await page.goto('/register')
+  await page.getByLabel('I want to').selectOption('merchant')
+  await page.getByLabel('Business name').fill(name)
+  await page.getByLabel('Your name').fill('Test Owner')
+  await page.getByLabel('E-mail').fill(`${Date.now()}@example.com`)
+  await page.getByLabel('Password').fill('a-long-password')
+  await page.getByRole('button', { name: 'Create account' }).click()
+  await page.getByRole('link', { name: 'Open settings' }).click()
+  const details = page.locator('form').first()
+  await details.getByLabel('GST number').fill('00BBBBB0000B1ZJ')
+  await details.getByLabel('Phone').fill('+91 98765 43210')
+  await details.getByLabel('Address').fill('1 Test Road')
+  await details.getByLabel('City').fill('Pune')
+  await details.getByLabel('PIN code').fill('411001')
+  await details.getByRole('button', { name: 'Send for review' }).click()
+  await expect(page.getByText(/check/i).first()).toBeVisible()
+  await details.getByLabel('GST number').fill('')
+  await details.getByRole('button', { name: 'Send for review' }).click()
+  await expect(page.getByText('Under review')).toBeVisible()
+
+  const operator = await signIn(browser, 'operator')
+  await operator.getByRole('link', { name: 'Merchants', exact: true }).click()
+  await expect(operator.getByRole('heading', { name })).toBeVisible()
+  await expect(operator.getByText('No GST number').first()).toBeVisible()
+  await operator.getByRole('button', { name: 'Approve' }).first().click()
+  await page.reload()
+  await expect(page.getByRole('button', { name: 'Pause shop' })).toBeVisible()
+})
